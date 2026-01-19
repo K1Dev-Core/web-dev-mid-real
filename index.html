@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บาริสต้า ชงเครื่องดื่ม</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cup-container {
+            width: 160px;
+            height: 220px;
+            border-left: 5px solid #1f2937;
+            border-right: 5px solid #1f2937;
+            border-bottom: 8px solid #1f2937;
+            border-radius: 0 0 2rem 2rem;
+            position: relative;
+            background-color: #fff;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .liquid {
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            background-color: #fff;
+            transition: height 0.5s ease, background-color 0.5s ease;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-success .modal-icon {
+            color: #10b981;
+        }
+
+        .modal-error .modal-icon {
+            color: #ef4444;
+        }
+
+        .modal-warning .modal-icon {
+            color: #f59e0b;
+        }
+
+        .modal-info .modal-icon {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 font-sans p-6">
+    <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">วัตถุดิบ</h2>
+
+                <div class="space-y-2 mb-6 text-sm">
+                    <div class="flex justify-between">
+                        <span>กาแฟ:</span>
+                        <span><span id="stock-coffee" class="font-bold">100</span> มล.</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>นม:</span>
+                        <span><span id="stock-milk" class="font-bold">100</span> มล.</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>น้ำ:</span>
+                        <span><span id="stock-water" class="font-bold">100</span> มล.</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>ช็อกโกแลต:</span>
+                        <span><span id="stock-chocolate" class="font-bold">100</span> มล.</span>
+                    </div>
+                </div>
+
+                <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">ชงเครื่องดื่ม</h2>
+                <div class="grid grid-cols-2 gap-2" id="action-buttons">
+                    <button onclick="add('coffee')"
+                        class="bg-gray-800 text-white font-bold py-2 rounded hover:bg-gray-700">+ กาแฟ</button>
+                    <button onclick="add('milk')"
+                        class="bg-gray-100 text-gray-800 border font-bold py-2 rounded hover:bg-gray-200">+ นม</button>
+                    <button onclick="add('water')"
+                        class="bg-blue-100 text-blue-800 border border-blue-200 font-bold py-2 rounded hover:bg-blue-200">+
+                        น้ำ</button>
+                    <button onclick="add('chocolate')"
+                        class="bg-yellow-900 text-yellow-100 border font-bold py-2 rounded hover:bg-yellow-800">+
+                        ช็อกโกแลต</button>
+                </div>
+
+                <div class="mt-4 space-y-2">
+                    <button onclick="serve()"
+                        class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded shadow-md">เสิร์ฟเครื่องดื่ม</button>
+                    <button onclick="resetCup()"
+                        class="w-full bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold py-2 px-4 rounded">เททิ้ง!
+                        ชงใหม่</button>
+                    <button onclick="restock()"
+                        class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">เติมวัตถุดิบ</button>
+                </div>
+            </div>
+
+            <div class="text-center flex flex-col justify-center">
+                <div class="cup-container shadow-2xl">
+                    <div id="liquid" class="liquid" style="height: 0%; background-color: rgb(255,255,255);"></div>
+                </div>
+                <div class="mt-6 text-xl text-gray-700">
+                    <strong>ปริมาตร:</strong> <span id="current-vol" class="font-mono text-2xl">0</span> / 250 มล.
+                </div>
+                <div class="mt-6 text-xl text-gray-700">
+                    <strong>สี:</strong> <br><span id="current-color" class="font-mono text-2xl">RGB()</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+                <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">สุ่มสูตร</h2>
+
+                <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-700 p-4 mb-6 rounded-r">
+                    <p class="font-bold text-lg" id="menu-name">โหลดข้อมูล...</p>
+                    <p class="text-sm italic mb-2" id="menu-desc">...</p>
+
+                    <ul class="list-disc ml-5 mt-2 text-sm">
+                        <li>ปริมาตรที่ต้องการ: <span id="target-vol" class="font-mono font-bold">...</span> มล.</li>
+                        <li>สีที่ต้องการ: <span id="target-color-hint" class="font-mono">RGB(...)</span></li>
+                        <li class="mt-1">สูตรคร่าวๆ: <span id="recipe-hint" class="text-gray-500">...</span></li>
+                    </ul>
+                </div>
+
+                <h2 class="text-xl font-bold mb-2 text-gray-700 border-b pb-2">สถานะการชงเครื่องดื่ม</h2>
+                <div class="flex-grow bg-gray-50 rounded p-3 border border-gray-200 font-mono text-sm text-gray-600 overflow-auto h-32"
+                    id="log">
+                    > เริ่มต้นการชงเครื่องดื่ม...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="text-center">
+                <div class="modal-icon" id="modal-icon"></div>
+                <h3 class="text-xl font-bold mb-2" id="modal-title"></h3>
+                <p class="text-gray-600 mb-4" id="modal-message"></p>
+                <button onclick="closeModal()"
+                    class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                    ตกลง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="recipes.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
